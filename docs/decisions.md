@@ -1,7 +1,19 @@
 # Decisions
 
-What has been decided about X-Media-Tracker, why, and what was ruled out. A decision changes only by a new entry that
-says what replaced it and why.
+What has been decided about X-Books, why, and what was ruled out. A decision changes only by a new entry that says what
+replaced it and why. The entries after the first were made while X-Books was the Books feature of X-Media-Tracker, and
+are kept as they were.
+
+## X-Books is split out of X-Media-Tracker
+
+Done 2026-12-15, as the entries below decided. X-Books is X-Media-Tracker's history filtered by `git filter-repo` to
+the files Books and the app shell use, then cut down to Books alone: id `x-books`, name X-Books, env prefix `X_BOOKS`,
+server port 7810 and peer port 7811, tokens starting `xk_`, database `books.db` with backups named `books-<time>.db`,
+Android app id `com.xtechlaboratories.xbooks`. The Books tables keep their `books_` names and their migrations as
+released.
+
+A library moves across once, by hand: exported from X-Media-Tracker's Books and imported here. So the Books import reads
+an export whose envelope says `app: "x-media-tracker"` as well as its own `x-books`. Settings are set again by hand.
 
 ## X-Media-Tracker splits into X-Movies, X-Books and X-Games
 
