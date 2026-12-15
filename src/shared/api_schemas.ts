@@ -36,7 +36,7 @@ export const transfer_input: JsonSchema = {
   description: 'The file read: { "json": <the JSON export> }, or { "csv": { "<table>.csv": "<its text>", … } } with one CSV file per table, as the matching export gives them.',
   properties: {
     json: { description: "The JSON export, as an object or its text." },
-    csv: { type: "object", additionalProperties: { type: "string" }, description: "Each CSV file's whole text by its name, such as titles.csv." },
+    csv: { type: "object", additionalProperties: { type: "string" }, description: "Each CSV file's whole text by its name, such as books.csv." },
   },
 };
 

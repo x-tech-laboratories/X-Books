@@ -1,6 +1,6 @@
-// Covers kept on every device: each game's and book's cover and each title's poster is downloaded whole into a synced
-// file, so the library shows them offline. The address is only where a fresh image comes from; when it changes, as on a
-// refresh, the image is taken again. A cover set by hand is marked "custom" and never replaced.
+// Covers kept on every device: each book's cover is downloaded whole into a synced file, so the library shows them
+// offline. The address is only where a fresh image comes from; when it changes, as on a refresh, the image is taken
+// again. A cover set by hand is marked "custom" and never replaced.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
@@ -10,17 +10,13 @@ import { put_file, type SyncFileStore } from "@x-tech-laboratories/x-app/sync_fi
 
 import { books_books } from "./books/schema.ts";
 import { drizzle_of } from "./feature.ts";
-import { games_games } from "./games/schema.ts";
 import { forget_synced_changes, record_history } from "./history/store.ts";
-import { image_url } from "./library/model.ts";
-import { library_titles } from "./library/schema.ts";
-import { setting } from "./library/store.ts";
 
 // ── Rows ─────────────────────────────────────────────────────────────────────
 
 export const custom_cover = "custom";
 
-const tables = [games_games, books_books, library_titles] as const;
+const tables = [books_books] as const;
 type CoverTable = (typeof tables)[number];
 
 // A row whose kept cover is not from its current address.
@@ -30,24 +26,12 @@ export interface StaleCover {
   address: string;
 }
 
-// The address each row's image comes from now, a TMDB poster at the saved size or the catalogue's cover, for one row or all.
+// The address each row's image comes from now, the catalogue's cover, for one row or all.
 function addresses_of(database: SqlDatabase, table: CoverTable, id?: string): { id: string; address: string; from: string }[] {
-  const db = drizzle_of(database);
-  if (table === library_titles) {
-    const size = setting(database, "library.saved_poster_size");
-    return db
-      .select({ id: library_titles.id, path: library_titles.poster_path, from: library_titles.cover_file_from })
-      .from(library_titles)
-      .where(id === undefined ? undefined : eq(library_titles.id, id))
-      .all()
-      .map((row) => ({ id: row.id, address: image_url(row.path, size), from: row.from }));
-  }
-  // Books keep their cover in the same columns as games.
-  const catalogue = table as typeof games_games;
-  return db
-    .select({ id: catalogue.id, address: catalogue.cover_url, from: catalogue.cover_file_from })
-    .from(catalogue)
-    .where(id === undefined ? undefined : eq(catalogue.id, id))
+  return drizzle_of(database)
+    .select({ id: table.id, address: table.cover_url, from: table.cover_file_from })
+    .from(table)
+    .where(id === undefined ? undefined : eq(table.id, id))
     .all();
 }
 

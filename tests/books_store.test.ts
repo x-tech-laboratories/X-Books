@@ -495,7 +495,7 @@ describe("book catalogue plugins", () => {
     open_store(database);
 
     expect(store.get_settings()["books.hardcover_api_key"]).toBeUndefined();
-    expect(store.export_settings(true).settings.plugins).toMatchObject({ "x-media-tracker.hardcover": { settings: { api_key: "hardcover-key" } } });
+    expect(store.export_settings(true).settings.plugins).toMatchObject({ "x-books.hardcover": { settings: { api_key: "hardcover-key" } } });
   });
 
   it("ask Hardcover only once its key is set, and leave a catalogue that is off out of search", async () => {
@@ -503,7 +503,7 @@ describe("book catalogue plugins", () => {
     await store.search_books("final empire");
     expect(requested("api.hardcover.app")).toHaveLength(0);
 
-    store.set_setting("plugins", { "x-media-tracker.hardcover": { settings: { api_key: "hardcover-key" } }, "x-media-tracker.bookbrainz": { enabled: false } });
+    store.set_setting("plugins", { "x-books.hardcover": { settings: { api_key: "hardcover-key" } }, "x-books.bookbrainz": { enabled: false } });
     fetch_stub.mockClear();
     const search = await store.search_books("final empire");
 
@@ -530,7 +530,7 @@ describe("Wattpad", () => {
     answers["www.wattpad.com/api/v3/story_parts/304778456"] = { groupId: "144036640" };
     answers["www.wattpad.com/v4/search/stories"] = { stories: [bolt] };
     const store = open_methods();
-    store.set_setting("plugins", { "x-media-tracker.wattpad": { enabled: true } });
+    store.set_setting("plugins", { "x-books.wattpad": { enabled: true } });
     return store;
   }
 
@@ -569,7 +569,7 @@ describe("Wattpad", () => {
 describe("file source plugins", () => {
   it("refuse StoryGraph's and LibraryThing's imports while their plugins are off, and still export", async () => {
     const store = open_methods();
-    store.set_setting("plugins", { "x-media-tracker.storygraph": { enabled: false }, "x-media-tracker.librarything": { enabled: false } });
+    store.set_setting("plugins", { "x-books.storygraph": { enabled: false }, "x-books.librarything": { enabled: false } });
 
     expect(() => store.import_storygraph(storygraph_csv)).toThrow("The StoryGraph plugin is off");
     expect(() => store.import_librarything("")).toThrow("The LibraryThing plugin is off");

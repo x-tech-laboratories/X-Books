@@ -1,4 +1,4 @@
-// The store's side of the plugins: an X-Libs plugin host whose plugins provide importers and catalogues, with every
+// The store's side of the plugins: an X-Libs plugin host whose plugins provide book catalogues, with every
 // plugin's on or off and settings kept in the synced settings, where the page's side of the same plugins reads them too.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
@@ -10,37 +10,18 @@ import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-app/sql
 import type { BookCatalog } from "../books/catalog.ts";
 import type { BookImportReport } from "../books/store.ts";
 import type { ImportedBook } from "../books/storygraph.ts";
-import type { IgdbGame } from "../games/igdb_export.ts";
-import type { GameImportReport } from "../games/store.ts";
-import type { ImportItem } from "../library/importing.ts";
-import type { GameCatalog } from "../games/catalog.ts";
-import type { TitleCatalog } from "../library/plugins.ts";
-import type { ImportReport } from "../library/store.ts";
 import { app_info, plugins_setting } from "./app.ts";
 
 // ── Api ──────────────────────────────────────────────────────────────────────
 
-export interface Importer {
-  label: string;
-  // Whether it is signed in and can import now.
-  is_ready: (database: SqlDatabase) => boolean;
-  run: (database: SqlDatabase) => Promise<ImportReport>;
-  // Whether the user turned on its automatic imports.
-  imports_automatically: () => boolean;
-}
-
 // What the app hands every plugin, so one from the plugins folder can write into the library without reaching into the store.
 export interface MediaServices {
-  // Movies and shows matched on any id, TMDB asked first for new ones, episodes merged; never removes anything.
-  import_titles: (database: SqlDatabase, items: ImportItem[]) => Promise<ImportReport>;
   // Books matched on their ISBN, else their title and author, as a StoryGraph import does.
   import_books: (database: SqlDatabase, books: ImportedBook[]) => BookImportReport;
-  // Games matched on their title, as IGDB's data export is.
-  import_games: (database: SqlDatabase, games: IgdbGame[]) => GameImportReport;
 }
 
 export interface MediaPluginApi {
-  providers: { importer: Importer; game_catalog: GameCatalog; book_catalog: BookCatalog; title_catalog: TitleCatalog };
+  providers: { book_catalog: BookCatalog };
   services: MediaServices;
 }
 

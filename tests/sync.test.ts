@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 
 import { bind_methods, open_store, sync_engine } from "../src/shared/store.ts";
-import { seed_library } from "./library_sample.ts";
+import { seed_books } from "./books_sample.ts";
 
 function open_device(): DatabaseSync {
   const database = new DatabaseSync(":memory:");
@@ -16,41 +16,46 @@ function push(from: DatabaseSync, to: DatabaseSync): void {
   sync_engine.apply_changes(to, sync_engine.collect_changes_since(from, 0, "").changes);
 }
 
+const dune = "openlibrary:OL893415W";
+const final_empire = "bookbrainz:797946a0-32b3-43fb-b58d-cd12343a9c07";
+
 describe("sync between devices", () => {
-  it("carries titles, episodes and collections, and a title both devices added stays one", () => {
+  it("carries books, reads and collections, and a book both devices added stays one", () => {
     const phone = open_device();
     const desktop = open_device();
     const on_phone = bind_methods(() => phone, () => undefined);
     const on_desktop = bind_methods(() => desktop, () => undefined);
 
-    seed_library(phone);
-    seed_library(desktop);
-    on_phone.set_episodes_watched("tmdb:95396", [{ season: 2, from: 2, to: 3 }], true, 19);
-    on_desktop.set_title_rating("tmdb:693134", 10);
+    seed_books(phone);
+    seed_books(desktop);
+    on_phone.set_book_status(dune, "read");
+    on_desktop.set_book_rating(final_empire, 10);
     push(phone, desktop);
     push(desktop, phone);
 
     for (const store of [on_phone, on_desktop]) {
-      const library = store.list_library();
-      expect(library.titles.map((title) => title.id).sort()).toEqual(["imdb:tt0903747", "tmdb:693134", "tmdb:95396"]);
-      expect(store.get_title("tmdb:95396")!.watched_episodes).toBe("s01e01-e09,s02e01-e03");
-      expect(store.get_title("tmdb:693134")!.rating).toBe(10);
+      const library = store.list_books();
+      expect(library.books.map((book) => book.id).sort()).toEqual([final_empire, "isbn:9780553293357", dune]);
+      expect(store.get_book(dune)!.status).toBe("read");
+      expect(store.get_book(dune)!.reads.every((read) => read.finished_on !== "")).toBe(true);
+      expect(store.get_book(final_empire)!.rating).toBe(10);
+      expect(store.get_book(dune)!.collection_ids).toHaveLength(2);
     }
   });
 
-  it("keeps the ids two devices gave one title from different catalogues", () => {
+  it("keeps the ids two devices gave one book from different catalogues", () => {
     const phone = open_device();
     const desktop = open_device();
-    seed_library(phone);
+    seed_books(phone);
     push(phone, desktop);
 
-    phone.prepare(`UPDATE library_titles SET other_ids = '{"shelfdb":"7"}' WHERE id = 'tmdb:693134'`).run();
-    desktop.prepare(`UPDATE library_titles SET other_ids = '{"filmdb":"x1"}' WHERE id = 'tmdb:693134'`).run();
+    phone.prepare(`UPDATE books_books SET other_ids = '{"shelfdb":"7"}' WHERE id = '${dune}'`).run();
+    desktop.prepare(`UPDATE books_books SET other_ids = '{"storyshelf":"x1"}' WHERE id = '${dune}'`).run();
     push(phone, desktop);
     push(desktop, phone);
 
     for (const database of [phone, desktop]) {
-      expect(bind_methods(() => database, () => undefined).get_title("tmdb:693134")!.other_ids).toEqual({ shelfdb: "7", filmdb: "x1" });
+      expect(bind_methods(() => database, () => undefined).get_book(dune)!.other_ids).toEqual({ shelfdb: "7", storyshelf: "x1" });
     }
   });
 });

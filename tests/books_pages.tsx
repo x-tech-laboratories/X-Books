@@ -1,4 +1,4 @@
-// X-Media-Tracker's page and Settings as the base app draws them, for the view tests.
+// X-Books' page and Settings as the base app draws them, for the view tests.
 
 import { AppView } from "@x-tech-laboratories/x-app/app/web/app_page";
 import { SettingsView as BaseSettingsView } from "@x-tech-laboratories/x-app/app/web/settings_page";

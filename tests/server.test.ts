@@ -10,7 +10,7 @@ import { folder_file_store } from "@x-tech-laboratories/x-app/node_file_store";
 import { put_file } from "@x-tech-laboratories/x-app/sync_files";
 
 import { method_names } from "../src/shared/store.ts";
-import { start_media_server, type MediaServer } from "./media_server.ts";
+import { start_books_server, type BooksServer } from "./books_server.ts";
 
 let app: FastifyInstance;
 // The token every request but the sign-in tests carries.
@@ -29,7 +29,7 @@ async function mcp(method: string, params: unknown = {}): Promise<Record<string,
 }
 
 let covers: ReturnType<typeof folder_file_store>;
-let running: MediaServer | null = null;
+let running: BooksServer | null = null;
 
 afterEach(async () => {
   await running?.stop();
@@ -37,7 +37,7 @@ afterEach(async () => {
 });
 
 async function start(web_folder?: string): Promise<FastifyInstance> {
-  running = await start_media_server(web_folder ? { web_folder } : {});
+  running = await start_books_server(web_folder ? { web_folder } : {});
   app = running.server;
   token = running.token;
   covers = folder_file_store(join(running.folder, "data", "covers"));
@@ -58,19 +58,19 @@ describe("server", () => {
   });
 
   it("serves the built page beside the API", async () => {
-    const folder = mkdtempSync(join(tmpdir(), "x-media-tracker-web-"));
-    writeFileSync(join(folder, "index.html"), "<title>X-Media-Tracker</title>");
+    const folder = mkdtempSync(join(tmpdir(), "x-books-web-"));
+    writeFileSync(join(folder, "index.html"), "<title>X-Books</title>");
     await start(folder);
-    expect((await signed({ method: "GET", url: "/" })).body).toContain("X-Media-Tracker");
+    expect((await signed({ method: "GET", url: "/" })).body).toContain("X-Books");
     expect((await signed({ method: "GET", url: "/api/missing" })).statusCode).toBe(404);
   });
 
   it("answers the page's calls by name with JSON arguments", async () => {
     await start();
-    const write = await signed({ method: "POST", url: "/api/call/set_setting", payload: ["library.poster_size", "w185"] });
+    const write = await signed({ method: "POST", url: "/api/call/set_setting", payload: ["books.grid_size", "small"] });
     expect(write.statusCode).toBe(204);
     const read = await signed({ method: "POST", url: "/api/call/get_settings", payload: [] });
-    expect(read.json()).toMatchObject({ "library.poster_size": "w185", "library.default_status": "planned" });
+    expect(read.json()).toMatchObject({ "books.grid_size": "small", "books.default_status": "want_to_read" });
   });
 
   it("takes a call whose argument is a large import file", async () => {
@@ -82,9 +82,9 @@ describe("server", () => {
 
   it("takes the arguments by name as a JSON object too", async () => {
     await start();
-    const write = await signed({ method: "POST", url: "/api/call/set_setting", payload: { value: "w500", key: "library.poster_size" } });
+    const write = await signed({ method: "POST", url: "/api/call/set_setting", payload: { value: "large", key: "books.grid_size" } });
     expect(write.statusCode).toBe(204);
-    expect((await signed({ method: "POST", url: "/api/call/get_settings", payload: {} })).json()).toMatchObject({ "library.poster_size": "w500" });
+    expect((await signed({ method: "POST", url: "/api/call/get_settings", payload: {} })).json()).toMatchObject({ "books.grid_size": "large" });
   });
 
   it("refuses arguments it cannot place and calls it does not know", async () => {
@@ -92,15 +92,15 @@ describe("server", () => {
     const unknown_name = await signed({ method: "POST", url: "/api/call/get_settings", payload: { not: "an argument" } });
     expect(unknown_name.statusCode).toBe(400);
     expect(unknown_name.body).toBe("unknown argument not");
-    expect((await signed({ method: "POST", url: "/api/call/set_setting", payload: { key: "library.poster_size" } })).statusCode).toBe(400);
+    expect((await signed({ method: "POST", url: "/api/call/set_setting", payload: { key: "books.grid_size" } })).statusCode).toBe(400);
     expect((await signed({ method: "POST", url: "/api/call/drop_everything", payload: [] })).statusCode).toBeGreaterThanOrEqual(400);
   });
 
   it("describes every call in an OpenAPI document", async () => {
     await start();
     const document = (await signed({ method: "GET", url: "/api/openapi.json" })).json() as { paths: Record<string, { post: { operationId: string; tags: string[] } }> };
-    expect(document.paths["/api/call/list_library"]!.post).toMatchObject({ operationId: "list_library", tags: ["read"] });
-    expect(document.paths["/api/call/set_title_status"]!.post.tags).toEqual(["change"]);
+    expect(document.paths["/api/call/list_books"]!.post).toMatchObject({ operationId: "list_books", tags: ["read"] });
+    expect(document.paths["/api/call/set_book_status"]!.post.tags).toEqual(["change"]);
     // Every data call, and the server's own cover_files calls an export carries cover images through.
     expect(Object.keys(document.paths)).toHaveLength(method_names.length + 2);
     expect(Object.keys(document.paths).filter((path) => path.includes("cover_files"))).toHaveLength(2);
@@ -114,25 +114,25 @@ describe("server", () => {
     const found = (JSON.parse((searched.content as { text: string }[])[0]!.text) as { tools: { name: string }[] }).tools.map((tool) => tool.name);
     // An admin also gets the base's backup tools.
     expect(found.sort()).toEqual([...method_names, "list_backups", "create_backup", "get_backup_schedule", "read_cover_files", "keep_cover_files"].sort());
-    const refused = await mcp("tools/call", { name: "run_read_tool", arguments: { name: "set_title_status", arguments: {} } });
+    const refused = await mcp("tools/call", { name: "run_read_tool", arguments: { name: "set_book_status", arguments: {} } });
     expect(refused.isError).toBe(true);
 
-    const saved = await mcp("tools/call", { name: "run_tool", arguments: { name: "save_collection", arguments: { collection: { name: "Comfort", group_id: null } } } });
+    const saved = await mcp("tools/call", { name: "run_tool", arguments: { name: "save_book_collection", arguments: { collection: { name: "Book club" } } } });
     const collection_id = (saved.content as { text: string }[])[0]!.text;
-    const library = await mcp("tools/call", { name: "run_tool", arguments: { name: "list_library", arguments: {} } });
-    expect(JSON.parse((library.content as { text: string }[])[0]!.text).collections).toContainEqual(expect.objectContaining({ id: collection_id, name: "Comfort" }));
+    const library = await mcp("tools/call", { name: "run_tool", arguments: { name: "list_books", arguments: {} } });
+    expect(JSON.parse((library.content as { text: string }[])[0]!.text).collections).toContainEqual(expect.objectContaining({ id: collection_id, name: "Book club" }));
 
-    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["library.tmdb_api_key", "not-a-real-key"] });
-    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["plugins", { "x-media-tracker.tmdb": { settings: { api_key: "not-a-real-key" } } }] });
-    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["trakt.access_token", "not-a-real-token"] });
+    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["books.alerts_ntfy_token", "not-a-real-key"] });
+    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["plugins", { "x-books.hardcover": { settings: { api_key: "not-a-real-key" } } }] });
+    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["books.alerts_mail_password", "not-a-real-token"] });
     const settings = await mcp("tools/call", { name: "run_tool", arguments: { name: "get_settings", arguments: {} } });
     const values = JSON.parse((settings.content as { text: string }[])[0]!.text) as Record<string, unknown>;
-    expect(values).toHaveProperty("library.poster_size");
-    expect(values["library.tmdb_api_key"]).toBe(hidden_secret);
+    expect(values).toHaveProperty("books.grid_size");
+    expect(values["books.alerts_ntfy_token"]).toBe(hidden_secret);
     expect(JSON.stringify(values.plugins)).not.toContain("not-a-real-key");
-    expect(values.plugins).toMatchObject({ "x-media-tracker.tmdb": { settings: { api_key: hidden_secret } } });
-    expect(values["trakt.access_token"]).toBe(hidden_secret);
-    expect(values).toHaveProperty("trakt.client_id");
+    expect(values.plugins).toMatchObject({ "x-books.hardcover": { settings: { api_key: hidden_secret } } });
+    expect(values["books.alerts_mail_password"]).toBe(hidden_secret);
+    expect(values).toHaveProperty("books.alerts_mail_username");
 
     // Asking MCP for the keys is refused, as only the user at the page may take them; a plain export leaves them out.
     const with_keys = await mcp("tools/call", { name: "run_tool", arguments: { name: "export_settings", arguments: { include_secrets: true } } });
@@ -141,7 +141,7 @@ describe("server", () => {
     const exported = await mcp("tools/call", { name: "run_tool", arguments: { name: "export_settings", arguments: {} } });
     const file = JSON.parse((exported.content as { text: string }[])[0]!.text) as { kind: string; settings: Record<string, unknown> };
     expect(file.kind).toBe("settings");
-    expect(file.settings).not.toHaveProperty("library.tmdb_api_key");
+    expect(file.settings).not.toHaveProperty("books.alerts_ntfy_token");
     expect(JSON.stringify(file)).not.toContain("not-a-real-key");
   });
 
@@ -177,7 +177,7 @@ describe("server", () => {
     expect((await app.inject({ method: "POST", url: "/api/backups/list_backups", payload: [] })).statusCode).toBe(401);
     const taken = (await signed({ method: "POST", url: "/api/backups/create_backup", payload: [] })).json() as { name: string };
     const listed = (await signed({ method: "POST", url: "/api/backups/list_backups", payload: [] })).json() as { name: string }[];
-    expect(taken.name).toMatch(/^media-.*\.db$/);
+    expect(taken.name).toMatch(/^books-.*\.db$/);
     expect(listed.map((backup) => backup.name)).toContain(taken.name);
     expect((await signed({ method: "POST", url: "/api/backups/drop_everything", payload: [] })).statusCode).toBe(404);
   });

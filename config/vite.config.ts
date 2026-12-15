@@ -3,4 +3,4 @@
 import { defineConfig } from "vite";
 import { web_vite_config } from "@x-tech-laboratories/x-app/config/vite";
 
-export default defineConfig(web_vite_config({ port: 7750 }));
+export default defineConfig(web_vite_config({ port: 7810 }));

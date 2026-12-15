@@ -1,4 +1,4 @@
-// X-App's test preset, with X-Media-Tracker's coverage floor, which only rises.
+// X-App's test preset, with X-Books' coverage floor, which only rises.
 
 import { defineConfig, mergeConfig } from "vitest/config";
 import { vitest_config } from "@x-tech-laboratories/x-app/config/vitest";
@@ -13,9 +13,9 @@ export default mergeConfig(
       coverage: {
         thresholds: {
           autoUpdate: (new_threshold) => Math.floor(new_threshold),
-          lines: 81,
+          lines: 82,
           statements: 77,
-          functions: 69,
+          functions: 72,
           branches: 64,
         },
       },
