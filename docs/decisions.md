@@ -91,3 +91,12 @@ Decided 2026-12-14, the user's choice. X-Books serves on 7810 with its desktop s
 next free ones. `xb` would read as Books but is X-Backups' prefix.
 
 **Ruled out.** `xb` for X-Books.
+
+## X-Books' Android id, icon, category and plugins
+
+Decided 2026-12-15, the user's choices. The Android and Electron app id is `com.xtechlaboratories.xbooks`, after
+X-Media-Tracker's pattern; it cannot change once an APK is signed. The icon is an open book cut out of the X-Tech
+hexagon, as X-Media-Tracker's clapperboard was. The desktop category is Utility. A plugin in the plugins folder loads
+only when its manifest names `x-books`; one written for X-Media-Tracker needs its app changed.
+
+**Ruled out.** Loading plugins that name `x-media-tracker` as well. The categories Office and Education.
