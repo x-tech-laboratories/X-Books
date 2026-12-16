@@ -13,7 +13,7 @@ import { vi } from "vitest";
 import { media_services } from "../src/server/services.ts";
 import { app } from "../src/shared/store.ts";
 
-// The made-up password of the throwaway admin, root.
+// The made-up password of the throwaway owner, root.
 export const admin_password = "a long enough password";
 
 // A port nothing listens on, since the server's config takes no port 0.
@@ -28,7 +28,7 @@ async function free_port(): Promise<number> {
 export interface BooksServer extends RunningServer {
   // The folder holding the config, the data folder (data/) and the backups.
   folder: string;
-  // A token of root's own, for a device signed in once.
+  // A token of the owner's own, for a device signed in once.
   token: string;
 }
 
@@ -50,6 +50,6 @@ export async function start_books_server(options: { web_folder?: string; plugins
     env: { X_BOOKS_CONFIG: config, X_BOOKS_PASSWORD_HASH_FILE: accounts_file, X_BOOKS_DECLARED_FILE: "" },
     services: media_services({ schedules: false }),
   });
-  const login = await running.server.inject({ method: "POST", url: "/api/login", payload: { name: "root", password: admin_password, device: "tests" } });
+  const login = await running.server.inject({ method: "POST", url: "/api/login", payload: { password: admin_password, device: "tests" } });
   return { ...running, folder, token: (login.json() as { token: string }).token };
 }
