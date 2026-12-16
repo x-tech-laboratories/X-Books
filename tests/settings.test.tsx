@@ -51,7 +51,7 @@ describe("settings", () => {
     fireEvent.click(within(status).getByRole("radio", { name: "Paused" }));
     await waitFor(() => expect(calls.set_setting).toHaveBeenCalledWith("books.default_status", "paused"));
 
-    const hardcover_row = screen.getByRole("button", { name: "Open Hardcover" }).closest(".setting-row") as HTMLElement;
+    const hardcover_row = (await screen.findByRole("button", { name: "Open Hardcover" })).closest(".setting-row") as HTMLElement;
     expect(within(hardcover_row).getByText("No key")).toBeTruthy();
     fireEvent.click(within(hardcover_row).getByRole("button", { name: "Open Hardcover" }));
     const dialog = screen.getByRole("dialog", { name: "Hardcover" });
