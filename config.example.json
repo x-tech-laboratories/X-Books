@@ -1,5 +1,5 @@
 {
-  "database": "dev-data/media.db",
+  "database": "dev-data/books.db",
   "backups_folder": "dev-data/backups",
   "plugins_folder": "dev-data/plugins"
 }

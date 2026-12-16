@@ -303,7 +303,7 @@ export const books_api = {
   },
   export_books_json: {
     description:
-      "Gives Books whole as an X-Media-Tracker export: every book with its status, rating, review, notes, progress and ids, every read and journal entry, the collections, the authors and series followed " +
+      "Gives Books whole as an X-Books export: every book with its status, rating, review, notes, progress and ids, every read and journal entry, the collections, the authors and series followed " +
       "with the books found for them and whether each was seen, and the reading goals, each as a list of rows under tables. import_books_file reads it back.",
     params: [],
   },

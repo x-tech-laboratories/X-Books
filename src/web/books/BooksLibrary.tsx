@@ -148,11 +148,11 @@ function use_books_refresh() {
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 function LibraryPage({ library, settings }: { library: Books; settings: Record<string, unknown> }) {
-  const [remembered, set_remembered] = use_pref("x-media-tracker-books-filters", remembered_defaults, is_filters);
-  const [sort_key, set_sort_key] = use_pref<BookSortKey>("x-media-tracker-books-sort", "title", one_of(...book_sort_keys));
-  const [descending, set_descending] = use_pref("x-media-tracker-books-descending", false, is_boolean);
-  const [layout, set_layout] = use_pref<Layout>("x-media-tracker-books-layout", "covers", one_of("covers", "table"));
-  const [group_by, set_group_by] = use_pref<GroupKey>("x-media-tracker-books-group-by", "none", one_of(...group_keys));
+  const [remembered, set_remembered] = use_pref("x-books-books-filters", remembered_defaults, is_filters);
+  const [sort_key, set_sort_key] = use_pref<BookSortKey>("x-books-books-sort", "title", one_of(...book_sort_keys));
+  const [descending, set_descending] = use_pref("x-books-books-descending", false, is_boolean);
+  const [layout, set_layout] = use_pref<Layout>("x-books-books-layout", "covers", one_of("covers", "table"));
+  const [group_by, set_group_by] = use_pref<GroupKey>("x-books-books-group-by", "none", one_of(...group_keys));
   const { refresh, start: start_refresh } = use_books_refresh();
   const refreshing = refresh?.state === "running";
 

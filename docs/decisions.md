@@ -1,7 +1,19 @@
 # Decisions
 
-What has been decided about X-Media-Tracker, why, and what was ruled out. A decision changes only by a new entry that
-says what replaced it and why.
+What has been decided about X-Books, why, and what was ruled out. A decision changes only by a new entry that says what
+replaced it and why. The entries after the first were made while X-Books was the Books feature of X-Media-Tracker, and
+are kept as they were.
+
+## X-Books is split out of X-Media-Tracker
+
+Done 2026-12-15, as the entries below decided. X-Books is X-Media-Tracker's history filtered by `git filter-repo` to
+the files Books and the app shell use, then cut down to Books alone: id `x-books`, name X-Books, env prefix `X_BOOKS`,
+server port 7810 and peer port 7811, tokens starting `xk_`, database `books.db` with backups named `books-<time>.db`,
+Android app id `com.xtechlaboratories.xbooks`. The Books tables keep their `books_` names and their migrations as
+released.
+
+A library moves across once, by hand: exported from X-Media-Tracker's Books and imported here. So the Books import reads
+an export whose envelope says `app: "x-media-tracker"` as well as its own `x-books`. Settings are set again by hand.
 
 ## X-Media-Tracker splits into X-Movies, X-Books and X-Games
 
@@ -79,3 +91,12 @@ Decided 2026-12-14, the user's choice. X-Books serves on 7810 with its desktop s
 next free ones. `xb` would read as Books but is X-Backups' prefix.
 
 **Ruled out.** `xb` for X-Books.
+
+## X-Books' Android id, icon, category and plugins
+
+Decided 2026-12-15, the user's choices. The Android and Electron app id is `com.xtechlaboratories.xbooks`, after
+X-Media-Tracker's pattern; it cannot change once an APK is signed. The icon is an open book cut out of the X-Tech
+hexagon, as X-Media-Tracker's clapperboard was. The desktop category is Utility. A plugin in the plugins folder loads
+only when its manifest names `x-books`; one written for X-Media-Tracker needs its app changed.
+
+**Ruled out.** Loading plugins that name `x-media-tracker` as well. The categories Office and Education.

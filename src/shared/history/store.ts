@@ -1,4 +1,4 @@
-// Every change to the things a person keeps, such as a title with its watched episodes, a book with its reads or a collection, kept as
+// Every change to the things a person keeps, such as a book with its reads and journal, a collection or a follow, kept as
 // versions through X-App's item history: any version can be restored, and a deleted item brought back. The versions sync.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
@@ -18,36 +18,6 @@ const count = (snapshot: Snapshot, table: string, word: string) => {
 };
 
 export const item_kinds: ItemKind[] = [
-  {
-    kind: "title",
-    label: "Title",
-    item_table: "library_titles",
-    levels: [
-      { table: "library_titles", column: "id" },
-      { table: "library_episodes", column: "title_id" },
-      { table: "library_title_collections", column: "title_id" },
-    ],
-    watches: [
-      { table: "library_titles", item_columns: ["id"] },
-      { table: "library_episodes", item_columns: ["title_id"] },
-      { table: "library_title_collections", item_columns: ["title_id"] },
-    ],
-    name_of: (snapshot) => String(first(snapshot, "library_titles")?.name ?? "Title"),
-    summary: (snapshot) => {
-      const title = first(snapshot, "library_titles");
-      if (!title) return "";
-      return title.media_type === "show" ? `${String(title.status)}, ${count(snapshot, "library_episodes", "episode")} watched` : String(title.status);
-    },
-  },
-  {
-    kind: "collection",
-    label: "Collection",
-    item_table: "library_collections",
-    levels: [{ table: "library_collections", column: "id" }],
-    watches: [{ table: "library_collections", item_columns: ["id"] }],
-    name_of: (snapshot) => String(first(snapshot, "library_collections")?.name ?? "Collection"),
-    summary: () => "",
-  },
   {
     kind: "book",
     label: "Book",
@@ -77,30 +47,6 @@ export const item_kinds: ItemKind[] = [
     levels: [{ table: "books_collections", column: "id" }],
     watches: [{ table: "books_collections", item_columns: ["id"] }],
     name_of: (snapshot) => String(first(snapshot, "books_collections")?.name ?? "Book collection"),
-    summary: () => "",
-  },
-  {
-    kind: "game",
-    label: "Game",
-    item_table: "games_games",
-    levels: [
-      { table: "games_games", column: "id" },
-      { table: "games_game_collections", column: "game_id" },
-    ],
-    watches: [
-      { table: "games_games", item_columns: ["id"] },
-      { table: "games_game_collections", item_columns: ["game_id"] },
-    ],
-    name_of: (snapshot) => String(first(snapshot, "games_games")?.title ?? "Game"),
-    summary: (snapshot) => String(first(snapshot, "games_games")?.status ?? "").replace(/_/g, " "),
-  },
-  {
-    kind: "game_collection",
-    label: "Game collection",
-    item_table: "games_collections",
-    levels: [{ table: "games_collections", column: "id" }],
-    watches: [{ table: "games_collections", item_columns: ["id"] }],
-    name_of: (snapshot) => String(first(snapshot, "games_collections")?.name ?? "Game collection"),
     summary: () => "",
   },
   {

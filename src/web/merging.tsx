@@ -1,5 +1,5 @@
-// The merge window: one movie, show, book or game as each tracked copy of it and each catalogue knows it, side by side,
-// one row per field, so the value each field keeps is picked from any of them; tracked copies merged become one. After
+// The merge window: one book as each tracked copy of it and each catalogue knows it, side by side, one row per field,
+// so the value each field keeps is picked from any of them; tracked copies merged become one. After
 // an import it settles, one item at a time, each tracked item the file said otherwise of.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
@@ -23,7 +23,7 @@ import { use_cover } from "./covers.tsx";
 
 // ── Shapes ───────────────────────────────────────────────────────────────────
 
-// A tracked movie, show, book or game, read by its row's own column names.
+// A tracked book, read by its row's own column names.
 export type Tracked = { id: string };
 
 // One column of the window: a tracked copy, or what one catalogue says.
@@ -85,11 +85,6 @@ export function combine_lists(values: unknown[]): string {
     for (const word of words.map((each) => each.trim()).filter(Boolean)) if (!kept.some((each) => each.toLowerCase() === word.toLowerCase())) kept.push(word);
   }
   return kept.join(", ");
-}
-
-// The same, kept as a list, such as the platforms a game is owned on.
-export function combine_arrays(values: unknown[]): string[] {
-  return combine_lists(values).split(", ").filter(Boolean);
 }
 
 function grid_field(spec: MergeFieldSpec): MergeField<MergeColumn> {
@@ -175,7 +170,7 @@ function MergeWindow<Item extends Tracked>({ kind, start, items, close, imported
   const [personal_preferred, set_personal_preferred] = useState(file_key);
   const [detail_choices, set_detail_choices] = useState<MergeChoices>({});
   const [personal_choices, set_personal_choices] = useState<MergeChoices>({});
-  const [only_differences, set_only_differences] = use_pref("x-media-tracker-merge-only-differences", false, is_boolean);
+  const [only_differences, set_only_differences] = use_pref("x-books-merge-only-differences", false, is_boolean);
   const [busy, set_busy] = useState(false);
 
   const tracked = picked.flatMap((id) => items.filter((item) => item.id === id));
@@ -277,8 +272,8 @@ function MergeWindow<Item extends Tracked>({ kind, start, items, close, imported
             <Stack>
               <p className="muted small">
                 {imported
-                  ? `The file's episodes, reads, journal entries and collections are already added; pick what the ${kind.noun} keeps of the rest. History can bring back what it had.`
-                  : "The copy marked Keep stays and the others are removed into it, with every read, episode, journal entry and collection; History can bring them back."}
+                  ? `The file's reads, journal entries and collections are already added; pick what the ${kind.noun} keeps of the rest. History can bring back what it had.`
+                  : "The copy marked Keep stays and the others are removed into it, with every read, journal entry and collection; History can bring them back."}
               </p>
               <MergeGrid
                 label={`Your tracking of the ${kind.noun}`}

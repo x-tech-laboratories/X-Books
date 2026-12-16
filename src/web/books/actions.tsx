@@ -40,7 +40,7 @@ export function book_status_menu_items(book: Pick<LibraryBook, "id" | "status">)
 
 // ── Ratings ──────────────────────────────────────────────────────────────────
 
-// A rating of 1 to 10 as the Movies library shows one, such as "★ 9".
+// A rating of 1 to 10 after a star, such as "★ 9".
 export function stars_text(rating: number | null): string {
   return rating ? `★ ${rating}` : "";
 }

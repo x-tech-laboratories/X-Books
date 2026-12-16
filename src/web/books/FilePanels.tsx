@@ -29,7 +29,7 @@ export function StoryGraphPanel() {
         <FileButton label="Import StoryGraph…" picker_label="StoryGraph export file" accept="text/csv,.csv" on_text={(text) => void import_file(text)} />
       </SettingRow>
       <SettingRow label="Export for StoryGraph" hint="The library as a Goodreads library export, which StoryGraph's Goodreads import (and Hardcover's) reads.">
-        <button type="button" onClick={() => attempt(calls().export_storygraph().then((csv) => save_text("x-media-tracker-books.csv", csv)))}>
+        <button type="button" onClick={() => attempt(calls().export_storygraph().then((csv) => save_text("x-books.csv", csv)))}>
           Export CSV
         </button>
       </SettingRow>
@@ -55,7 +55,7 @@ export function LibraryThingPanel() {
         <FileButton label="Import LibraryThing…" picker_label="LibraryThing export file" accept="text/tab-separated-values,text/csv,.tsv,.csv,.txt" on_text={(text) => void import_file(text)} />
       </SettingRow>
       <SettingRow label="Export for LibraryThing" hint="The library as a Goodreads library export, which LibraryThing's Goodreads import reads.">
-        <button type="button" onClick={() => attempt(calls().export_storygraph().then((csv) => save_text("x-media-tracker-books.csv", csv)))}>
+        <button type="button" onClick={() => attempt(calls().export_storygraph().then((csv) => save_text("x-books.csv", csv)))}>
           Export CSV
         </button>
       </SettingRow>

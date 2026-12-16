@@ -10,10 +10,9 @@ import { is_conflict, type MergeField } from "@x-tech-laboratories/x-app/web/rea
 
 import { bind_methods, open_store, type MediaMethods } from "../src/shared/store.ts";
 import { set_page_api } from "../src/web/api.ts";
-import { App } from "./media_pages.tsx";
-import { combine_arrays, combine_lists, fill_empty_choices, type MergeColumn } from "../src/web/merging.tsx";
+import { App } from "./books_pages.tsx";
+import { combine_lists, fill_empty_choices, type MergeColumn } from "../src/web/merging.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
-import { insert_games } from "./games_sample.ts";
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 
@@ -51,29 +50,28 @@ afterEach(() => {
 
 describe("picking values", () => {
   it("joins lists once whatever their case", () => {
-    expect(combine_lists(["Action, Puzzle", "puzzle, Co-op", ""])).toBe("Action, Puzzle, Co-op");
-    expect(combine_arrays([["PC"], ["pc", "Switch"]])).toEqual(["PC", "Switch"]);
+    expect(combine_lists(["Fantasy, Epic", "epic, Adventure", ""])).toBe("Fantasy, Epic, Adventure");
   });
 
   it("takes a field the preferred column leaves empty from the first column that has it, unless picked", () => {
     const columns: MergeColumn[] = [
-      { key: "a", label: "A", tracked: true, values: { steam: "", title: "Portal 2" } },
-      { key: "b", label: "B", tracked: true, values: { steam: "620", title: "Portal Two" } },
+      { key: "a", label: "A", tracked: true, values: { isbn: "", title: "Dune" } },
+      { key: "b", label: "B", tracked: true, values: { isbn: "9780441172719", title: "Dune (Deluxe)" } },
     ];
     const fields: MergeField<MergeColumn>[] = [
-      { id: "steam", label: "Steam", value: (column) => column.values.steam },
+      { id: "isbn", label: "ISBN", value: (column) => column.values.isbn },
       { id: "title", label: "Title", value: (column) => column.values.title },
     ];
     expect(fields.every((field) => is_conflict(field, columns))).toBe(true);
 
-    expect(fill_empty_choices(fields, columns, "a", {}, true)).toEqual({ steam: { kind: "value", from: "b" } });
-    expect(fill_empty_choices(fields, columns, "a", { steam: { kind: "value", from: "a" } }, true)).toEqual({ steam: { kind: "value", from: "a" } });
+    expect(fill_empty_choices(fields, columns, "a", {}, true)).toEqual({ isbn: { kind: "value", from: "b" } });
+    expect(fill_empty_choices(fields, columns, "a", { isbn: { kind: "value", from: "a" } }, true)).toEqual({ isbn: { kind: "value", from: "a" } });
   });
 
   it("joins lists by default only when asked to", () => {
     const columns: MergeColumn[] = [
-      { key: "a", label: "A", tracked: true, values: { genres: "Puzzle" } },
-      { key: "b", label: "B", tracked: false, values: { genres: "puzzle video game" } },
+      { key: "a", label: "A", tracked: true, values: { genres: "Science Fiction" } },
+      { key: "b", label: "B", tracked: false, values: { genres: "science fiction novel" } },
     ];
     const fields: MergeField<MergeColumn>[] = [{ id: "genres", label: "Genres", value: (column) => column.values.genres, combine: combine_lists }];
 
@@ -85,23 +83,23 @@ describe("picking values", () => {
 // ── Window ───────────────────────────────────────────────────────────────────
 
 describe("merge window", () => {
-  it("merges a Steam copy of a game into the one open, taking what the open one lacks", async () => {
+  it("merges an ISBN copy of a book into the one open, taking what the open one lacks", async () => {
     const { methods, database } = fake_page();
-    insert_games(database, [{ id: "title:portal 2", title: "Portal 2", status: "finished" }]);
-    const [mine] = methods.list_games().games;
-    database.prepare("INSERT INTO games_games (id, steam_app_id, title, status, playtime_minutes) VALUES ('steam:620', '620', 'Portal 2', 'backlog', 305)").run();
+    database.prepare("INSERT INTO books_books (id, openlibrary_id, title, authors, status) VALUES ('openlibrary:OL893415W', 'OL893415W', 'Dune', 'Frank Herbert', 'read')").run();
+    database.prepare("INSERT INTO books_books (id, isbn, title, authors, pages, status, review) VALUES ('isbn:9780441172719', '9780441172719', 'Dune', 'Frank Herbert', 412, 'want_to_read', 'Spice must flow')").run();
+    const mine = methods.get_book("openlibrary:OL893415W")!;
     render(<App />);
-    go(`#/games/game/${encodeURIComponent(mine!.id)}`);
+    go(`#/books/book/${encodeURIComponent(mine.id)}`);
 
     fireEvent.click(await screen.findByRole("button", { name: "Merge…" }));
     const copies = (await screen.findByRole("heading", { name: "Other tracked copies" })).closest("section")!;
     fireEvent.click(within(copies).getByRole("button", { name: "Add to merge" }));
 
-    const yours = await screen.findByRole("table", { name: "Your tracking of the game" });
-    expect(within(yours).getByRole("button", { name: "5h 05m", pressed: true })).toBeTruthy();
+    const yours = await screen.findByRole("table", { name: "Your tracking of the book" });
+    expect(within(yours).getByRole("button", { name: "Spice must flow", pressed: true })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Merge" }));
 
-    await waitFor(() => expect(methods.list_games().games).toHaveLength(1));
-    expect(methods.get_game(mine!.id)).toMatchObject({ steam_app_id: "620", playtime_minutes: 305, status: mine!.status });
+    await waitFor(() => expect(methods.list_books().books).toHaveLength(1));
+    expect(methods.get_book(mine.id)).toMatchObject({ isbn: "9780441172719", pages: 412, review: "Spice must flow", status: "read" });
   });
 });

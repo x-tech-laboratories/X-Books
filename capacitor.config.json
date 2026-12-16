@@ -1,6 +1,6 @@
 {
-  "appId": "com.xtechlaboratories.xmediatracker",
-  "appName": "X-Media-Tracker",
+  "appId": "com.xtechlaboratories.xbooks",
+  "appName": "X-Books",
   "webDir": "out/android",
   "android": {
     "allowMixedContent": true

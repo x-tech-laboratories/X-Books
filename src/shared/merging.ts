@@ -1,4 +1,4 @@
-// Merging what is known of one movie, show, book or game: what each catalogue says of it, in the row's own shape, and
+// Merging what is known of one book: what each catalogue says of it, in the row's own shape, and
 // the checks every merge of tracked items into one makes before it writes.
 
 // ── Shapes ───────────────────────────────────────────────────────────────────
@@ -12,7 +12,7 @@ export interface SourceAnswer {
 
 export interface SourceAnswers {
   answers: SourceAnswer[];
-  // Catalogues that failed, by name with why, such as "RAWG: refused the key".
+  // Catalogues that failed, by name with why, such as "Hardcover: refused the key".
   failures: string[];
 }
 

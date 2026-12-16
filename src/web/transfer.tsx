@@ -107,9 +107,9 @@ export function report_text(report: TransferReport, noun: string): string {
 // ── Sections ─────────────────────────────────────────────────────────────────
 
 export interface TransferSpec<Item extends Tracked> {
-  // Such as "movies", in the files' names.
+  // Such as "books", in the files' names.
   name: string;
-  // Such as "title", in what the import reports.
+  // Such as "book", in what the import reports.
   noun: string;
   // What the files hold, for the section's hint.
   holds: string;
@@ -123,7 +123,7 @@ export interface TransferSpec<Item extends Tracked> {
 function TransferRows<Item extends Tracked>({ spec }: { spec: TransferSpec<Item> }) {
   const picker = useRef<HTMLInputElement>(null);
   const [busy, set_busy] = useState(false);
-  const file_name = (extension: string) => `x-media-tracker-${spec.name}-${today()}.${extension}`;
+  const file_name = (extension: string) => `x-books-${spec.name}-${today()}.${extension}`;
 
   async function run(work: () => Promise<void>): Promise<void> {
     set_busy(true);
@@ -182,7 +182,7 @@ function SettingsTransfer() {
 
   async function export_settings(): Promise<void> {
     try {
-      save_text(`x-media-tracker-settings-${today()}.json`, JSON.stringify(await calls().export_settings(with_secrets), null, 2));
+      save_text(`x-books-settings-${today()}.json`, JSON.stringify(await calls().export_settings(with_secrets), null, 2));
     } catch (error) {
       toast((error as Error).message, { tone: "bad" });
     }
@@ -199,7 +199,7 @@ function SettingsTransfer() {
 
   return (
     <>
-      <SettingRow label="Export settings" hint={with_secrets ? "The file holds your keys and tokens for other services; keep it private." : "Keys and tokens for other services, such as TMDB's, are left out."}>
+      <SettingRow label="Export settings" hint={with_secrets ? "The file holds your keys and tokens for other services; keep it private." : "Keys and tokens for other services, such as Hardcover's, are left out."}>
         <Switch label="Include keys and tokens" show_label checked={with_secrets} on_change={set_with_secrets} />
         <button type="button" onClick={() => void export_settings()}>
           Export JSON

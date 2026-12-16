@@ -1,16 +1,16 @@
-# X-Media-Tracker as X-App's Nix lib builds it; the flake and shell.nix both read it.
+# X-Books as X-App's Nix lib builds it; the flake and shell.nix both read it.
 {
-  name = "x-media-tracker";
-  display_name = "X-Media-Tracker";
-  env_prefix = "X_MEDIA_TRACKER";
+  name = "x-books";
+  display_name = "X-Books";
+  env_prefix = "X_BOOKS";
   src = ../.;
-  description = "Movies, TV shows, books and games to watch, read and play, synced through your own server";
-  module_description = "a web app for tracking movies, TV shows, books and games that its devices sync with";
-  desktop_comment = "Movies, TV shows, books and games to watch, read and play";
-  desktop_categories = [ "AudioVideo" "Utility" ];
-  port = 7750;
-  database_file = "media.db";
-  sync_example = "https://media.example.org/api/";
-  # The server keeps its plugins beside its data, as it always has.
+  description = "Books to read, with reads, a reading journal, series and goals, synced through your own server";
+  module_description = "a web app for tracking books that its devices sync with";
+  desktop_comment = "Books to read, with reads, a journal, series and goals";
+  desktop_categories = [ "Utility" ];
+  port = 7810;
+  database_file = "books.db";
+  sync_example = "https://books.example.org/api/";
+  # The server keeps its plugins beside its data.
   server_config = dir: { plugins_folder = "${dir}/plugins"; };
 }

@@ -9,7 +9,7 @@ import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
 
 import { bind_methods, open_store, type MediaMethods } from "../src/shared/store.ts";
 import { set_page_api } from "../src/web/api.ts";
-import { App } from "./media_pages.tsx";
+import { App } from "./books_pages.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
 import { read_rows } from "../src/web/books/goals_dashboard.tsx";
 import type { LibraryBook } from "../src/shared/books/model.ts";
