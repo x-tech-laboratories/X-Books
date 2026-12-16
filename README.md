@@ -82,7 +82,7 @@ With no channel set, new books show only on Upcoming.
 ```sh
 nix-shell nix/shell.nix   # Node 24 and an Electron that runs on NixOS
 npm install
-npm run hash-password -- admin dev-data/password.hash  # an admin in dev-data/password.hash, which the dev server reads
+npm run hash-password -- dev-data/password.hash        # the owner's password, asked for, which the dev server reads
 npm run dev:server        # the server on http://127.0.0.1:7810, with the data in dev-data/
 npm run dev:web           # the page with live reload, reaching that server
 npm run dev               # the desktop app, with its profile in dev-data/desktop
@@ -104,10 +104,11 @@ The server reads a JSON file named by `X_BOOKS_CONFIG`; `config.example.json` is
 | `backups_folder` | where the server's backups are kept                       |
 | `plugins_folder` | the plugins installed on the server; none without it      |
 | `sync_address`   | where devices reach the server's sync, ending in `/api/`  |
+| `sync_port`      | the sync port, TCP and UDP, 27811 unless set              |
 
 The address and port come from `X_BOOKS_HOST` and `X_BOOKS_PORT` (or `--host` and `--port`), 127.0.0.1:7810 unless
-set. The admins are read from the accounts file `X_BOOKS_PASSWORD_HASH_FILE` names, one `name:hash` line each;
-`npm run hash-password -- <name> <file>` adds one or changes their password. `x-books --help` lists every option.
+set. Sync listens on port 27811, TCP and UDP, or `X_BOOKS_PEER_PORT`. The owner's password is read from the file
+`X_BOOKS_PASSWORD_HASH_FILE` names, written by `npm run hash-password -- <file>`. `x-books --help` lists every option.
 
 ## Plugins
 
@@ -125,20 +126,24 @@ with the app's full rights; only bundled plugins are loaded.
 
 ## Signing in
 
-A browser signs in with a name and password, the X-App accounts every X-app shares. Unless "Keep me signed in" is
-ticked, the session ends when the browser closes; ticked, it lasts until it is signed out from **Your account**. There
-each user changes their password, turns on a second factor, sees where they are signed in and makes tokens; an admin
-adds users under **Settings → Server → Users**.
+An install has one owner and no other users. A browser signs in with the owner's password alone, from the file
+`X_BOOKS_PASSWORD_HASH_FILE` names, which `npm run hash-password -- <file>` writes after asking for the password rather
+than taking it on the command line; an older accounts file with several lines signs in with the first. Unless "Keep me
+signed in" is ticked, the session ends when the browser closes; ticked, it lasts until it is signed out from **Your
+account**. There the owner changes the password, turns on a second factor, sees where they are signed in and makes
+tokens.
 
 ## Sync
 
-Every copy of the library is a peer of the others: the server, each desktop app and each phone. Pair two of them once
-under **Settings → Sync**: one shows a pairing code and the other enters it. The device showing the code must be one the
-other can reach, such as the server (set `sync_address` in its config, or `services.x-books.syncAddress`) or a
-desktop app with **Let other devices connect** turned on. The two copies merge, and the newest change to each value
-wins. After that, changes go both ways within seconds, a device that is offline catches up once it is back, and each
-device passes on what it took from the others. In a browser the section shows the server's own pairings, for admins. A
-book's id is its strongest id, so a book added on two devices stays one.
+Every copy of the library is a peer of the others: the server, each desktop app and each phone, syncing over
+[js-libp2p](https://libp2p.io) through X-App. Link two of them once: press **Link a device** under **Settings → Sync**
+on either one, pick the other from the devices found on the network (or type its address), and check that both show
+the same code before accepting on both. The two copies merge, and the newest change to each value wins. After that,
+changes go both ways within seconds, a device that is offline catches up once it is back, and each device passes on
+what it took from the others. A book's id is its strongest id, so a book added on two devices stays one.
+
+A computer or server syncs on port **27811**, TCP for computers and UDP for phones, which a firewall must let in; it was
+7811 before. Old and new versions do not sync with each other, so update every device together.
 
 ### The desktop app and its daemon
 
@@ -148,8 +153,10 @@ It keeps running with the window closed unless **Settings → Desktop app → Ke
 starts at login unless **Start at login** is off. **Quit completely** stops it too. `x-books-desktop --daemon` starts
 only the daemon.
 
-Under **Settings → Connections** the window can work on an X-Books server instead, signed in once with a name and
-password for a token of this device's own. The window then shows the server's library, covers and plugins.
+**Daemon settings**, folded at the end of Settings, choose which daemon the window works on: this computer's, or
+another at its https address, signed in once with its owner's password. The window then shows that daemon's library,
+covers and plugins. They also say whether web pages on other devices may reach this computer's daemon, always over
+https. None of it changes sync between devices.
 
 ### Covers
 
@@ -164,7 +171,7 @@ Every copy of the library backs itself up: daily by default, keeping the last 14
 a sync takes the other copy, and before an upgrade changes the database. **Settings → Backups** takes one by hand, sets
 the schedule and lists every backup to restore or delete. The schedule belongs to that device or server and is never
 synced. The desktop keeps them in `backups/` beside its database, Android in a folder you pick, and the server in
-`backups_folder`, where only an admin sees them.
+`backups_folder`, where only the signed-in owner sees them.
 
 ## Import and export
 
@@ -226,9 +233,12 @@ inputs.x-books.url = "github:x-tech-laboratories/X-Books?dir=nix";
 imports = [ x-books.nixosModules.default ];
 services.x-books = {
   enable = true;
-  adminsFile = "/etc/x-books/password-hash";
+  adminsFile = "/etc/x-books/password-hash";   # the owner's password hash
+  openFirewall = true;   # the web UI's port, and syncPort (27811) on TCP and UDP
 };
 ```
+
+`syncPort` moves the sync port.
 
 The flake lives in `nix/`, so the input needs `?dir=nix`. The module is X-App's. The server keeps its plugins in
 `plugins/` beside its data. `packages.default` is the server and `packages.desktop` the desktop app.
