@@ -100,3 +100,16 @@ hexagon, as X-Media-Tracker's clapperboard was. The desktop category is Utility.
 only when its manifest names `x-books`; one written for X-Media-Tracker needs its app changed.
 
 **Ruled out.** Loading plugins that name `x-media-tracker` as well. The categories Office and Education.
+
+## Sync over X-App's libp2p sync, one owner, peer port 27811
+
+Decided 2026-12-16, following X-App 0.188 and later. X-Books syncs through X-App's js-libp2p sync: devices link once
+by comparing a code shown on both, find each other by mDNS, and sync on port 27811, TCP for computers and UDP for
+phones. The server keeps port 7810. An install has one owner who signs in with a password alone; there are no other
+users or roles. On NixOS the module's `syncPort` defaults to 27811 and `openFirewall` opens it on TCP and UDP.
+
+**Why.** X-App moved every app to libp2p and one owner per install, and keeps sync ports from 10000 to 32767, so
+X-Books' 7811 moved up by 20000 as every app's did. Old and new versions do not sync with each other, so every device
+is updated together.
+
+**Ruled out.** Staying on X-App 0.197's older ports, which its checks refuse.

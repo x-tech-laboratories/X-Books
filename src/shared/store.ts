@@ -30,7 +30,7 @@ export const app = define_app({
   data_name: "library",
   database_file: "books.db",
   backup_prefix: "books",
-  ports: { server: 7810, peer: 7811 },
+  ports: { server: 7810, peer: 27811 },
   server_example: "https://books.example.org",
   token_prefix: "xk",
   history_days: default_history_days,

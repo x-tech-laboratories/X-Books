@@ -2,8 +2,8 @@
 
 ## One app, every host
 
-X-Books runs on X-App's base app. `src/shared/store.ts` is its `define_app`: its name, ports (7810 for the server, 7811
-for a desktop's sync), files (`books.db`, backups named `books-<time>.db`), the `xk` token prefix, the covers it keeps
+X-Books runs on X-App's base app. `src/shared/store.ts` is its `define_app`: its name, ports (7810 for the server, 27811
+for sync on TCP and UDP), files (`books.db`, backups named `books-<time>.db`), the `xk` token prefix, the covers it keeps
 as synced files, its host table and its features. Each entry point is one call into X-App: `run_server` in
 `src/server/main.ts`, `run_daemon` in `src/daemon/main.ts`, `run_desktop` in `src/main/index.ts`, `run_preload` in
 `src/preload/index.ts` and `render_app` in `src/web/main.tsx`, which picks the host the page runs on:
@@ -26,8 +26,8 @@ such host, so its exports carry no images and covers imported there are download
 
 The desktop app is two programs, as X-App runs every desktop app: a daemon that holds `books.db` in the profile with
 its backups, covers and plugins, runs sync and the services, and answers on a Unix socket with the window closed; and
-the window, which starts it and passes every call of the page to the daemon chosen under Settings → Connections (This
-computer, or an X-Books server signed in to as this device). This computer's sync, peer listening, certificates and
+the window, which starts it and passes every call of the page to the daemon chosen under Daemon settings (This
+computer, or another daemon at its https address, signed in to once with its owner's password). This computer's sync, peer listening, certificates and
 own settings always go to its own daemon. Covers show from `x-books-file://<name>` and the plugins' web files through
 `read_plugin_file`, each from this computer's folders or by GET from the server in use.
 
@@ -147,10 +147,27 @@ than `history_days` (180 unless changed) are pruned, each item keeping its newes
 
 The server and every device run the same store, and each is a peer of the others through X-App `sync_peer`. X-App
 `sync_engine` stamps every write to a synced table through triggers, value by value; the newest write of each value
-wins. Two copies pair once through a code shown by the one the other can reach, then merge with nothing asked. Each
-sends its changes within seconds, takes the other's in the same round trip, and keeps working offline. The server
-answers peers at `api/sync/peer` with no sign-in, since every call is sealed between the two devices, and serves its own
-pairings under `api/sync/` to admins.
+wins. Two copies link once with **Link a device** (X-App `sync_link`): either asks, both show the same code made from
+one-time keys, and the user accepts on both; then they merge with nothing asked. Each sends its changes within seconds,
+takes the other's in the same round trip, and keeps working offline. Every call is sealed between the two devices, so
+sync needs no account.
+
+The calls travel over [js-libp2p](https://libp2p.io) (X-App `peer_node` and `peer_wire`): each daemon, the server's
+included, is a libp2p node whose peer ID comes from `sync-peer-key` beside the database, streams are Noise-encrypted,
+devices find each other by mDNS, and a reachable daemon relays for one that cannot be reached. Daemons listen on TCP and
+phones reach them over WebRTC-Direct on UDP, both on the sync port **27811** (`ports.peer` in `src/shared/store.ts`;
+X-App keeps every app's from 10000 to 32767, so it moved up from 7811). `X_BOOKS_PEER_PORT`, `sync_port` in the
+server's config, the NixOS module's `syncPort` (which `openFirewall` opens on TCP and UDP) or Settings move it. A phone
+listens for nothing and dials out. `POST /api/device/get_sync_status` on the daemon's socket lists the node's
+addresses, each ending in `/p2p/` and its peer ID. Old and new versions do not sync with each other, so every device
+is updated together.
+
+## Signing in
+
+An install has one owner and no other users or roles. In a browser the page shows X-App's `SignInForm`, which asks for
+the owner's password alone, from the `X_BOOKS_PASSWORD_HASH_FILE` file; the server runs `register_accounts` on an
+`AccountStore` kept apart from the library, so a restore never changes who can sign in. A desktop app that works on
+another daemon signs in once under Daemon settings with its owner's password, for a token of its own.
 
 ## Covers
 

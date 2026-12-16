@@ -1,5 +1,5 @@
 // The desktop app's window: Electron's main process, which shows X-Books and leaves the work to this computer's daemon
-// or to the X-Books server chosen under Settings → Connections.
+// or to another daemon at its https address, chosen under Daemon settings.
 
 import * as electron from "electron";
 import { run_desktop } from "@x-tech-laboratories/x-app/app/desktop";
