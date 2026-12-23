@@ -114,7 +114,7 @@ describe("server", () => {
     const searched = await mcp("tools/call", { name: "search_tools", arguments: {} });
     const found = (JSON.parse((searched.content as { text: string }[])[0]!.text) as { tools: { name: string }[] }).tools.map((tool) => tool.name);
     // An admin also gets the base's backup and added-plugin tools; changing what a device may do is the page's alone.
-    const page_only = ["set_device_template", "set_device_grant", "remove_device_grant", "unlist_device"];
+    const page_only = ["set_device_template", "set_device_grant", "remove_device_grant", "unlist_device", "follow_device", "unfollow_device"];
     expect(found.sort()).toEqual([...method_names.filter((name) => !page_only.includes(name)), "list_backups", "create_backup", "get_backup_schedule", "read_cover_files", "keep_cover_files", "list_added_plugins"].sort());
     const refused = await mcp("tools/call", { name: "run_read_tool", arguments: { name: "set_book_status", arguments: {} } });
     expect(refused.isError).toBe(true);
