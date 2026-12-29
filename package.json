@@ -41,7 +41,7 @@
     "@x-tech-laboratories/halon": "^0.50.23",
     "@x-tech-laboratories/x-app": "^0.226.11",
     "fastify": "^5.12.10",
-    "nodemailer": "^10.6.7",
+    "nodemailer": "^11.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
